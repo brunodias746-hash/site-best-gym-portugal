@@ -6,6 +6,7 @@
   'use strict';
 
   var campaign = window.BGSiteConfig.campaign;
+  if (!campaign.active) return; // A forced ?popup=1 must also respect the pause.
   var KEY = 'bestgym_campaign_' + campaign.id + '_session';
 
   function ready(fn) {

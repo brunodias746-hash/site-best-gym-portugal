@@ -21,7 +21,12 @@
     {
       "target": "bestgym",
       "public": "public",
-      "ignore": ["**/node_modules/**", "**/.git/**", "**/.env*", "**/.secret*"],
+      "ignore": [
+        "**/node_modules/**",
+        "**/.git/**",
+        "**/.env*",
+        "**/.secret*"
+      ],
       "cleanUrls": false,
       "trailingSlash": false,
       "predeploy": [
@@ -37,6 +42,16 @@
           "regex": "^/registration$",
           "destination": "/franchising",
           "type": 301
+        },
+        {
+          "regex": "^/campanha$",
+          "destination": "/",
+          "type": 302
+        },
+        {
+          "regex": "^/en/campaign$",
+          "destination": "/en/",
+          "type": 302
         }
       ],
       "rewrites": [

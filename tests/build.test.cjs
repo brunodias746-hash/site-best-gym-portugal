@@ -3,11 +3,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 require('../site-config.js');
-const { pages, origin } = globalThis.BGSiteConfig;
+const { pages, origin, campaign } = globalThis.BGSiteConfig;
 test('all PT/EN routes have generated pages, portable indexes and correct SEO', () => {
   for (const [pt, def] of Object.entries(pages)) for (const [locale, route] of [['pt', pt], ['en', def.en]]) {
     const basename = def.source || (pt === '/' ? 'index' : pt.slice(1));
     const content = fs.readFileSync(path.join(__dirname, '../public/localized-pages', locale, basename + '.html'), 'utf8');
+    if (pt === '/campanha' && !campaign.active) {
+      assert.ok(content.includes('content="noindex,follow"'));
+      assert.ok(content.includes('content="0;url=' + (locale === 'en' ? '/en/' : '/') + '"'));
+      assert.ok(!content.includes(campaign.pt.offer) && !content.includes(campaign.en.offer));
+      continue;
+    }
     assert.ok(content.includes('<link rel="canonical" href="' + origin + route + '">'), route);
     assert.equal((content.match(/hreflang=/g) || []).length, 3, route);
     assert.ok(content.includes('lang="' + (locale === 'pt' ? 'pt-PT' : 'en') + '"'), route);
@@ -16,7 +22,7 @@ test('all PT/EN routes have generated pages, portable indexes and correct SEO', 
     assert.ok(fs.existsSync(path.join(__dirname, '../public', route.replace(/^\/+|\/+$/g, ''), 'index.html')), route);
   }
   const sitemap = fs.readFileSync(path.join(__dirname, '../public/sitemap.xml'), 'utf8');
-  assert.equal((sitemap.match(/<url>/g) || []).length, Object.keys(pages).length * 2);
+  assert.equal((sitemap.match(/<url>/g) || []).length, (Object.keys(pages).length - (campaign.active ? 0 : 1)) * 2);
 });
 test('favicon assets have genuine PNG/ICO formats and visible pages retain the horizontal logo', () => {
   const output = path.join(__dirname, '../public');

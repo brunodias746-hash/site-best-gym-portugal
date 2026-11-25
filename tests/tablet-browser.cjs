@@ -64,7 +64,7 @@ async function checkPhoto(locator, fullFrame) {
             assert.equal(response.status(), 200);
             await page.locator('footer').waitFor();
             assert.equal(await page.locator('.bless-credit').count(), 0);
-            if (pt === '/') {
+            if (pt === '/' && globalThis.BGSiteConfig.campaign.active) {
               const popup = page.locator('#bestgym-campaign-popup-v2');
               await popup.waitFor({ state: 'visible' });
               await popup.locator('[data-campaign-close]').click();

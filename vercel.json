@@ -201,6 +201,16 @@
       "source": "/registration",
       "destination": "/franchising",
       "permanent": true
+    },
+    {
+      "source": "/campanha",
+      "destination": "/",
+      "statusCode": 302
+    },
+    {
+      "source": "/en/campaign",
+      "destination": "/en/",
+      "statusCode": 302
     }
   ],
   "headers": [

@@ -65,7 +65,9 @@ class Component extends DCLogic {
         { name: copy('Inscrição', "Membership"), items: [
           { q: copy('Como posso inscrever-me?', "How can I join?"), a: copy('A inscrição é feita online, na plataforma oficial. Escolhe a unidade, consulta as condições e conclui o processo em poucos minutos.', "Registration is completed online on the official platform. Choose your gym, view the conditions and finish in a few minutes.") },
           { q: copy('Posso escolher a unidade?', "Can I choose my gym?"), a: copy('Sim. Durante a inscrição escolhes Vila Nova de Famalicão ou Valongo.', "Yes. During registration, choose Vila Nova de Famalicão or Valongo.") },
-          { q: copy('Existe campanha ativa?', "Is there a current campaign?"), a: campaign.offer + '. ' + campaign.terms },
+          ...(window.BGSiteConfig.campaign.active ? [
+            { q: copy('Existe campanha ativa?', "Is there a current campaign?"), a: campaign.offer + '. ' + campaign.terms },
+          ] : []),
         ]},
         { name: copy('Horários', "Opening hours"), items: [
           { q: copy('O ginásio está aberto 24 horas?', "Is the gym open 24 hours?"), a: copy('Sim. Os ginásios ativos do BEST GYM funcionam 24 horas por dia, 7 dias por semana, 365 dias por ano.', "Yes. Active BEST GYM locations are open 24 hours a day, 7 days a week, 365 days a year.") },

@@ -2,9 +2,19 @@ import '../site-config.js';
 import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { escape, localizeEnglish } from './localize-html.mjs';
+import { publicCampaignHtml, campaignRedirectHtml, campaignRouting, campaignAssetVersions } from './campaign-state.mjs';
 
 const config = globalThis.BGSiteConfig;
 const { origin, pages } = config;
+// Derive temporary routing from the same central state; preserve all other settings.
+for (const name of ['firebase.json', 'vercel.json']) {
+  const before = await readFile(name, 'utf8');
+  const rules = JSON.parse(before);
+  const next = name === 'firebase.json'
+    ? { ...rules, hosting: rules.hosting.map(host => campaignRouting(host, config, true)) }
+    : campaignRouting(rules, config);
+  if (JSON.stringify(next) !== JSON.stringify(rules)) await writeFile(name, JSON.stringify(next, null, 2) + '\n');
+}
 const publicRoot = path.resolve('public');
 const outputRoot = path.join(publicRoot, 'localized-pages');
 await rm(publicRoot, { recursive: true, force: true });
@@ -17,7 +27,11 @@ const rootEntries = await readdir('.', { withFileTypes: true });
 for (const entry of rootEntries) {
   if (entry.isFile() && !entry.name.startsWith('.') &&
       (/\.(?:html|css|js|png|jpg|jpeg|webp|svg|ico|mp4)$/i.test(entry.name) || ['robots.txt', 'sitemap.xml'].includes(entry.name))) {
-    await copyFile(entry.name, path.join(publicRoot, entry.name));
+    if (/\.html$/i.test(entry.name)) {
+      const html = await readFile(entry.name, 'utf8');
+      await writeFile(path.join(publicRoot, entry.name), entry.name === 'campanha.dc.html' && !config.campaign.active
+        ? campaignRedirectHtml(false, config) : campaignAssetVersions(publicCampaignHtml(html, config), config), 'utf8');
+    } else await copyFile(entry.name, path.join(publicRoot, entry.name));
   }
 }
 
@@ -49,6 +63,8 @@ for (const [ptPath, page] of Object.entries(pages)) {
       .replace('<html>', `<html lang="${english ? 'en' : 'pt-PT'}" data-locale="${locale}">`)
       .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${head(ptPath, page, english)}`);
     if (english) localized = localizeEnglish(localized, page.en, config);
+    localized = ptPath === '/campanha' && !config.campaign.active
+      ? campaignRedirectHtml(english, config) : campaignAssetVersions(publicCampaignHtml(localized, config), config);
     const folder = path.join(outputRoot, locale);
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(folder, `${basename}.html`), localized, 'utf8');

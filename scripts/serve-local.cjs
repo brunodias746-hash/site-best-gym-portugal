@@ -15,7 +15,7 @@ http.createServer(async (req, res) => {
     try { return await leads(req, res); } catch (_) { res.status(500).json({ ok: false }); return; }
   }
   const redirect = rules.redirects.find(rule => rule.source === url.pathname);
-  if (redirect) { res.writeHead(308, { Location: redirect.destination }); return res.end(); }
+  if (redirect) { res.writeHead(redirect.statusCode || 308, { Location: redirect.destination, 'Cache-Control': 'no-store' }); return res.end(); }
   const rewrite = rules.rewrites.find(rule => rule.source === url.pathname);
   const target = rewrite ? rewrite.destination : url.pathname;
   let file = path.resolve(root, '.' + target);

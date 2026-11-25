@@ -156,5 +156,11 @@ html[data-theme="dark"] image-slot:not([data-filled]) { background: #E8E7E3; }
 html[data-theme="light"] [data-theme-icon="moon"] { display: none !important; }
 html[data-theme="dark"] [data-theme-icon="sun"] { display: none !important; }
 [data-campaign-media][hidden] { display: none !important; }
+/* No promotional flash while DC components mount; unrelated gym announcements stay. */
+html[data-campaign-active="false"] [data-campaign-placement],
+html[data-campaign-active="false"] [data-campaign-field],
+html[data-campaign-active="false"] [data-campaign-cta],
+html[data-campaign-active="false"] a[href="/campanha"],
+html[data-campaign-active="false"] a[href="/en/campaign"] { display: none !important; }
 [data-campaign-grid]:has([data-campaign-media][hidden]),
 [data-campaign-hero-grid]:has([data-campaign-media][hidden]) { grid-template-columns: minmax(0, 1fr) !important; }

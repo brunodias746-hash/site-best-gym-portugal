@@ -32,6 +32,8 @@
 
   /* Monthly updates: change this object and artwork, then rebuild. */
   var campaign = {
+    // Temporarily paused. Set active:true, rebuild and publish Hosting to restore it.
+    active: false,
     id: 'novembro-2026',
     artwork: null,
     mobileArtwork: null,
@@ -61,6 +63,11 @@
   }
   pages['/campanha'].pt = campaignSeo(campaign.pt);
   pages['/campanha'].english = campaignSeo(campaign.en);
+  var inactiveCampaignRedirects = campaign.active ? [] : [
+    { source: '/campanha', destination: '/', type: 302 },
+    { source: '/en/campaign', destination: '/en/', type: 302 }
+  ];
+  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-campaign-active', String(campaign.active));
   var englishRoutes = Object.create(null);
   Object.keys(pages).forEach(function (pt) {
     var page = pages[pt];
@@ -75,5 +82,5 @@
     var pathname = ('/' + match[1].replace(/^\//, '')).replace(/\/+$/, '') || '/';
     return englishRoutes[pathname] ? englishRoutes[pathname] + match[2] : href;
   }
-  root.BGSiteConfig = Object.freeze({ origin: origin, pages: pages, campaign: campaign, englishHref: englishHref, registrationUrl: 'https://subscribe.mvf.pt/signup/bestgym' });
+  root.BGSiteConfig = Object.freeze({ origin: origin, pages: pages, campaign: campaign, inactiveCampaignRedirects: inactiveCampaignRedirects, englishHref: englishHref, registrationUrl: 'https://subscribe.mvf.pt/signup/bestgym' });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

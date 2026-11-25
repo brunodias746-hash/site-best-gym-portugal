@@ -91,7 +91,11 @@
     }
     ['/lead-config.js', '/best-forms.js', '/campaign-content.js'].forEach(function (src) {
       if (document.querySelector('script[data-best-module="' + src + '"]')) return;
-      var module = document.createElement('script'); module.src = src; module.async = false;
+      var module = document.createElement('script');
+      var campaign = window.BGSiteConfig && window.BGSiteConfig.campaign;
+      module.src = src === '/campaign-content.js' && campaign
+        ? src + '?campaign=' + encodeURIComponent(campaign.id + (campaign.active ? '-active-v1' : '-paused-v1')) : src;
+      module.async = false;
       module.setAttribute('data-best-module', src); document.head.appendChild(module);
     });
     if (!document.querySelector('link[data-best-mobile-experience]')) {

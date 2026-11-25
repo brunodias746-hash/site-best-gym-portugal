@@ -14,7 +14,7 @@ fs.mkdirSync(output, { recursive: true });
   const changed = ['/', '/inscricao', '/unidades', '/unidade-famalicao', '/unidade-valongo', '/unidade-sao-joao-da-madeira', '/lista-vip-sao-joao-da-madeira', '/built-by-best/candidatura', '/personal-trainers/candidatura', '/built-by-best', '/franchising', '/contactos', '/produtos', '/campanha', '/em-breve', '/trabalhe-connosco', '/sobre'];
   for (const width of [390, 430, 768, 1024, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: width === 1440 ? 1000 : 844 }, hasTouch: width < 1000, isMobile: width < 1000 });
-    const routes = width === 390 ? Object.keys(config.pages) : changed;
+    const routes = (width === 390 ? Object.keys(config.pages) : changed).filter(pt => config.campaign.active || pt !== '/campanha');
     for (let offset = 0; offset < routes.length; offset += 3) {
       await Promise.all(routes.slice(offset, offset + 3).flatMap(pt => [pt, config.pages[pt].en]).map(async route => {
         const page = await context.newPage(); const errors = [];

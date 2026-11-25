@@ -7,6 +7,15 @@
   var content = english ? campaign.en : campaign.pt;
   function apply(root) {
     if (!root || !root.querySelectorAll) return;
+    if (!campaign.active) {
+      // Returning browsers may still have an older, unmarked Header/DC template.
+      root.querySelectorAll('[data-campaign-field="offer"], [data-campaign-field="price"]').forEach(function (el) {
+        var placement = el.closest('[data-campaign-placement], [data-screen-label="Campanha do mês"], [data-screen-label="Campanha"], .bg-unit-announcement, #bestgym-campaign-popup-v2');
+        (placement || el.parentElement).remove();
+      });
+      root.querySelectorAll('[data-campaign-placement], a[href="/campanha"], a[href="/en/campaign"]').forEach(function (el) { el.remove(); });
+      return;
+    }
     root.querySelectorAll('[data-campaign-field]').forEach(function (el) {
       var value = content[el.getAttribute('data-campaign-field')];
       if (typeof value === 'string' && el.textContent !== value) el.textContent = value;

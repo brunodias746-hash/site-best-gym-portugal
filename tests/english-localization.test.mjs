@@ -85,6 +85,13 @@ for (const [pt, { source, en, english }] of Object.entries(pages)) {
     assert.deepEqual(result.problems, []);
     assert.equal(result.language, 'en');
     assert.equal(result.titleCount, 1);
+    if (pt === '/campanha' && !campaign.active) {
+      assert.equal(result.canonical, origin + '/en/');
+      assert.ok(html.includes('content="noindex,follow"'));
+      assert.ok(html.includes('content="0;url=/en/"'));
+      assert.ok(!html.includes(campaign.en.offer));
+      return;
+    }
     assert.equal(result.title, english[0]);
     assert.equal(result.metadata.get('description'), english[1]);
     assert.equal(result.metadata.get('og:title'), english[0]);

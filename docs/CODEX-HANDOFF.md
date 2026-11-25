@@ -1,6 +1,12 @@
 [CODEX-HANDOFF.md](https://github.com/user-attachments/files/31622588/CODEX-HANDOFF.md)
 # BEST GYM — CODEX TECHNICAL HANDOFF
 
+## Campaign pause — 25 November 2026
+
+The November promotion is temporarily inactive: `campaign.active: false` in `site-config.js`. All original copy, artwork, popup and DC templates remain. Normal static builds omit marked promotional placements and campaign links from PT/EN output, generate noindex redirect stubs for direct campaign HTML aliases, exclude the two promotional URLs from the sitemap, and derive temporary HTTP 302 redirects `/campanha` → `/` and `/en/campaign` → `/en/` in Hosting/Vercel route configuration. There are 44 active localized pages plus two redirect documents. The São João institutional announcement and normal registration CTAs stay visible.
+
+To reactivate, set `campaign.active: true`, run the normal static build, then publish only Hosting `bestgym` on the migration branch. The build restores the preserved campaign templates/links/sitemap and removes its temporary redirects. Campaign asset URLs have stable active/paused versions; the popup also respects the flag when forced with `?popup=1`. Preserve the current live `/api/leads` rewrite and all backend settings during publication. This task does not deploy Functions or Vercel and does not merge `main`.
+
 ## Migration branch update — 16 November 2026
 
 The explicit latest user request overrides the historical BLESS footer instruction below: the footer credit is removed on `codex/firebase-bestgym-migration`. The approved horizontal header logo, square favicon, November campaign and tablet/Valongo corrections remain. Careers adds `/trabalhe-connosco` and `/en/work-with-us` (46 generated pages), between About and Contacts in navigation. Full labels use the drawer below 1680px rather than wrapping or reducing their font. The exact “FEITO PARA CRESCER” section was found on `/sobre`, not `/franchising`; its adjacent image now uses the existing approved Famalicão overview photograph.
