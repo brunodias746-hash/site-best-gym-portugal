@@ -1,34 +1,10 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret, defineString } = require('firebase-functions/params');
 const handler = require('./shared/api/leads.js');
+const { matchesHostingOrigin } = require('./hosting-origin.cjs');
 
 const resendKey = defineSecret('RESEND_API_KEY');
 const sender = defineString('FORM_EMAIL_FROM', { default: 'BEST GYM <formularios@forms.bestgym.pt>' });
-const hostingHosts = new Set(['bestgym.web.app', 'bestgym.firebaseapp.com']);
-
-function matchesHostingOrigin(headers, emulator) {
-  const { origin, host } = headers;
-  const forwardedHost = headers['x-forwarded-host'];
-  const fetchSite = headers['sec-fetch-site'];
-  if (fetchSite && fetchSite !== 'same-origin') return false;
-
-  try {
-    const url = new URL(origin);
-    if (url.origin !== origin) return false;
-    if (emulator) {
-      return url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname) &&
-        (url.host === host || url.host === forwardedHost);
-    }
-    if (url.protocol !== 'https:' || !hostingHosts.has(url.host)) return false;
-    if (hostingHosts.has(host)) return url.host === host;
-    if (hostingHosts.has(forwardedHost)) return url.host === forwardedHost;
-    // Hosting may replace Host when proxying to Functions. Browsers provide
-    // Fetch Metadata for same-origin requests and cannot forge that header.
-    return fetchSite === 'same-origin';
-  } catch {
-    return false;
-  }
-}
 
 exports.bestgymLeads = onRequest({
   region: 'europe-west1',

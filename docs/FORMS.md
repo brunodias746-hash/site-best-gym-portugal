@@ -41,6 +41,29 @@ Verification: `node --test tests/careers.test.cjs tests/careers-http.test.cjs te
 
 **Deployment finding:** fresh live checks on 16 November found Vercel VIP/contact `ready:true`, but Firebase Hosting still rewrites `/api/leads` to `/api-leads-unavailable.json` (`ready:false`, `transport_pending`). No newer form fix was present in remote branch history. The authenticated Firebase account `brunodias746@gmail.com` received HTTP 403 for `cloudfunctions.functions.list` and `cloudfunctions.functions.get` in `bestgym-pt`. Therefore the exact existing deployed function could not be verified and no Function, API, secret or credential was changed. The careers backend extension is tested source code, not an activated Firebase email service. Static publication must preserve the latest live API rewrite, never replace a working function with an archived fallback. Vercel remains unchanged. A production attachment/confirmation test is pending backend deployment by an authorized account; automated provider acceptance is not proof of real email delivery.
 
+## Production access revalidation — 9 December 2026
+
+Fresh OAuth user-info verification confirmed `brunodias746@gmail.com`. The project is `bestgym-pt` / `954318040221` (BestGYM). Hosting metadata confirms `bestgym.pt` and `www.bestgym.pt` are already active custom domains of site `bestgym`. No domain or DNS configuration was changed. Repository branches and published frontend assets still match the migration state; no newer backend fix was found in remote history.
+
+Both official and Firebase URLs currently return HTTP 200 with `{"ready":false,"ok":false,"code":"transport_pending"}` for Careers, Contact and VIP. The live Hosting rewrite still maps `/api/leads` to `/api-leads-unavailable.json`, not to a deployed HTTPS backend. This is the direct cause of the unavailable form message. The existing Functions/Cloud Run runtime, email credentials and sender parameters cannot be inspected with current permissions; do not infer that a particular Function exists or overwrite any secret. Read-only Resend inspection confirms `forms.bestgym.pt` remains verified with sending enabled in `eu-west-1`; that does not establish Firebase secret configuration or an operational endpoint.
+
+Current authenticated API attempts, independent of the historical report:
+
+| Action / resource | Result |
+| --- | --- |
+| List `projects/bestgym-pt/locations/-/functions` | HTTP 403: `Permission 'cloudfunctions.functions.list' denied` |
+| Get the repository's planned `projects/bestgym-pt/locations/europe-west1/functions/bestgymLeads` resource | HTTP 403: `Permission 'cloudfunctions.functions.get' denied`; deployed existence/configuration remains unverified |
+| Enable required APIs on `projects/954318040221` via `services:batchEnable` | HTTP 403: `Permission denied to enable service` for Cloud Build, Artifact Registry, Cloud Run and Secret Manager; requires `serviceusage.services.enable` |
+| Read project IAM policy | HTTP 403: `The caller does not have permission`; role assignments could not be listed |
+| List service accounts | HTTP 403: `Permission 'iam.serviceAccounts.list' denied` |
+| Inspect Cloud Build, Artifact Registry, Cloud Run and Secret Manager | APIs report not used/enabled or disabled; Service Usage listing is also denied |
+
+The immediate confirmed IAM blockers correspond to Cloud Functions Admin (`roles/cloudfunctions.admin`) and Service Usage Admin (`roles/serviceusage.serviceUsageAdmin`) for the above account on **this project**. An administrator can review the binding at `https://console.cloud.google.com/iam-admin/iam?project=bestgym-pt`. Runtime/build service-account impersonation and existing-secret access must also be verified after these blockers are resolved; they could not be inspected now. No API was enabled by the rejected atomic batch request. No Function, Hosting release, credential or secret was created or changed.
+
+Source preparation adds the two verified official hosts to the existing backend origin policy, retaining the Firebase hosts and cross-site checks. Node.js 22 automated tests verify PDF/DOCX, all three RH mappings, consent, size/type/content checks, provider acceptance, separate applicant confirmation and stable retry keys. A CV of 5,242,880 bytes produces approximately 6,990,928 bytes of JSON and passes the actual 8 MiB HTTP parser/validation contract before reaching unavailable transport; one byte above the CV limit is rejected. Gen 2's published 32 MB request limit supports that planned payload size ([Google quotas](https://firebase.google.com/docs/functions/quotas)), but deployed infrastructure remains unverified because access is denied. This is source/test evidence, not a successful production upload or email delivery.
+
+The existing published Careers interface also passed 18 browser flows with intercepted email transport. The official website passed 50 intercepted regression flows across VIP, Contact, Franchising, Personal Trainers and Built By Best, in PT/EN and five viewport sizes. No real email was sent. Production deployment and the controlled real internal-CV/applicant-confirmation test remain pending. Never declare this task operational until the real backend is inspected, deployed and tested.
+
 ## Recovery findings
 
 The previous Personal Trainers deployment exposed `ready:false`. Its source used private Vercel Blob storage, had no automatic email delivery and no confirmed recipient. Its README recorded unavailable Blob configuration. That implementation was not reused and the old deployment was not changed or deleted.

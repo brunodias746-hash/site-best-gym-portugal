@@ -1,7 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../api/leads.js');
-const { careers } = require('./helpers/cv-fixtures.cjs');
+const { careers, cv } = require('./helpers/cv-fixtures.cjs');
+const { MAX_CV_BYTES } = require('../lib/cv-validation.cjs');
 let sequence = 0;
 async function request(body, headers = {}, ip) {
   const result = { headers: {} };
@@ -26,4 +27,18 @@ test('careers rate limit is separate from the existing forms and never claims su
   const limited = await request(careers(), {}, 'limited-careers');
   assert.equal(limited.status, 429); assert.equal(limited.headers['Retry-After'], '900');
   assert.notEqual((await request({ type: 'contact' }, {}, 'limited-careers')).status, 429);
+});
+
+test('a full 5 MiB CV fits the real encoded JSON HTTP contract, without bypassing validation', async () => {
+  const bytes = Buffer.alloc(MAX_CV_BYTES, 32);
+  Buffer.from('%PDF-1.4\n').copy(bytes); Buffer.from('%%EOF\n').copy(bytes, bytes.length - 6);
+  const payload = careers(); payload.data.cv = cv('pdf', bytes);
+  const json = JSON.stringify(payload), size = Buffer.byteLength(json);
+  assert.ok(size > MAX_CV_BYTES && size < 8 * 1024 * 1024);
+  const response = await request(json, { 'content-length': String(size) });
+  assert.equal(response.status, 503);
+  assert.equal(response.body.code, 'transport_pending', 'full-size request reached transport after successful parsing and validation');
+  payload.data.cv = cv('pdf', Buffer.concat([bytes, Buffer.from(' ')]));
+  const rejected = await request(JSON.stringify(payload));
+  assert.equal(rejected.status, 400); assert.equal(rejected.body.code, 'file_too_large');
 });

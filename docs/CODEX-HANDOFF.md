@@ -1,6 +1,12 @@
 [CODEX-HANDOFF.md](https://github.com/user-attachments/files/31622588/CODEX-HANDOFF.md)
 # BEST GYM — CODEX TECHNICAL HANDOFF
 
+## Careers access revalidation — 9 December 2026
+
+Fresh authenticated checks confirmed account `brunodias746@gmail.com`, project `bestgym-pt` / `954318040221`, and already-active `bestgym.pt` / `www.bestgym.pt` custom domains on Hosting site `bestgym`. Both official and Firebase `/api/leads` still return the static `transport_pending` response. Functions list/get and enabling Cloud Build, Artifact Registry, Cloud Run and Secret Manager still fail with HTTP 403; see the exact actions/resources in `FORMS.md`. IAM policy and service-account listing are also denied. Do not assume a grant has propagated or claim deployment succeeded.
+
+The Functions adapter now prepares same-origin requests from the verified official hosts as well as Firebase, without DNS changes. Node.js 22 tests cover the origin policy and the full encoded JSON size of a 5 MiB CV. The backend is **not deployed or operational**. No frontend, Hosting, secret or unrelated infrastructure was published by this revalidation. Once effective permissions are corrected, inspect the actual existing function/service and secrets before reconciling and deploying only the website handler; retain the inactive November campaign and latest live frontend.
+
 ## Campaign pause — 25 November 2026
 
 The November promotion is temporarily inactive: `campaign.active: false` in `site-config.js`. All original copy, artwork, popup and DC templates remain. Normal static builds omit marked promotional placements and campaign links from PT/EN output, generate noindex redirect stubs for direct campaign HTML aliases, exclude the two promotional URLs from the sitemap, and derive temporary HTTP 302 redirects `/campanha` → `/` and `/en/campaign` → `/en/` in Hosting/Vercel route configuration. There are 44 active localized pages plus two redirect documents. The São João institutional announcement and normal registration CTAs stay visible.
