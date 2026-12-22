@@ -1,6 +1,12 @@
 [CODEX-HANDOFF.md](https://github.com/user-attachments/files/31622588/CODEX-HANDOFF.md)
 # BEST GYM — CODEX TECHNICAL HANDOFF
 
+## Firebase access revalidation — 22 December 2026
+
+The browser session and a fresh authenticated API audit now confirm `brunodias746@gmail.com` has `roles/cloudfunctions.admin`, `roles/serviceusage.serviceUsageAdmin` and `roles/firebasehosting.admin` on `bestgym-pt`. The old Functions-list and Service-Usage-enable HTTP 403 errors are resolved. Cloud Functions was already enabled; Cloud Build, Artifact Registry, Cloud Run and Secret Manager were successfully enabled during this task. Functions list returns HTTP 200 with no functions; `bestgymLeads` returns HTTP 404, not permission denied.
+
+An actual deployment of only codebase `bestgym-web` failed before function creation: HTTP 403 `secretmanager.secrets.get` on `RESEND_API_KEY`. Secret metadata/version listing and service-account listing are also denied; the intended default Gen 2 runtime account's `testIamPermissions` does not grant `iam.serviceAccounts.actAs`. No secret value was retrieved or changed. No Function or Hosting release was published. The live Hosting version remains `e831274dfd488d85`; official/Firebase forms still report `transport_pending`, including Careers. All 17 Node.js 22 backend tests pass, but no real application/email was sent. See [the current access report](FIREBASE-ACCESS-2026-12-22.md) for evidence, exact blockers and scoped access requirements. Preserve the paused campaign and current frontend while completing backend activation.
+
 ## Careers access revalidation — 9 December 2026
 
 Fresh authenticated checks confirmed account `brunodias746@gmail.com`, project `bestgym-pt` / `954318040221`, and already-active `bestgym.pt` / `www.bestgym.pt` custom domains on Hosting site `bestgym`. Both official and Firebase `/api/leads` still return the static `transport_pending` response. Functions list/get and enabling Cloud Build, Artifact Registry, Cloud Run and Secret Manager still fail with HTTP 403; see the exact actions/resources in `FORMS.md`. IAM policy and service-account listing are also denied. Do not assume a grant has propagated or claim deployment succeeded.

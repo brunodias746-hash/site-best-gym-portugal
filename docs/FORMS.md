@@ -1,5 +1,11 @@
 # BEST GYM — native forms and transport
 
+## Current Firebase activation status — 22 December 2026
+
+Fresh browser IAM inspection and authenticated API calls confirm that Cloud Functions Admin and Service Usage Admin are now granted. All five required APIs are enabled and Functions listing succeeds. `bestgymLeads` has not been created (HTTP 404). A real deployment attempt of only codebase `bestgym-web` stopped with HTTP 403 `secretmanager.secrets.get` on `RESEND_API_KEY`. Secret metadata/version listing and service-account listing remain denied; `iam.serviceAccounts.actAs` is not granted in the test on the planned default Gen 2 runtime account. Secret existence/value and production email configuration remain unverified.
+
+No Function, secret, Hosting release, frontend or DNS change was published. Careers, VIP, Contact, Franchising, Personal Trainers and Built By Best still return `ready:false`, `transport_pending` on both official and Firebase hosts. The published Careers interface correctly warns that details were not sent. All 17 backend tests pass locally, including genuine PDF/DOCX validation, the 5 MiB CV boundary, three RH recipients, candidate confirmation, idempotency and existing forms. These are intercepted-provider tests, not real delivery evidence. No real email was sent. See [the access report](FIREBASE-ACCESS-2026-12-22.md); the older permission tables below are historical.
+
 The frontend remains static/DC. `best-forms.js` renders a native custom element inside an open shadow root so that DC rerenders and translation observers cannot replace entered data. All styles inherit the main theme. It handles validation, steps, review, consent, error/loading states and first-invalid-field focus.
 
 ## One public configuration
