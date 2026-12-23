@@ -1,6 +1,10 @@
 [CODEX-HANDOFF.md](https://github.com/user-attachments/files/31622588/CODEX-HANDOFF.md)
 # BEST GYM — CODEX TECHNICAL HANDOFF
 
+## Forms deployment attempt — 23 December 2026
+
+The user created `RESEND_API_KEY` manually in Secret Manager; version 1 is ENABLED. IAM confirms Cloud Functions Admin, Service Usage Admin, Secret Manager Admin, Service Account User and Service Account Viewer for `brunodias746@gmail.com`. Firebase CLI granted the default runtime service account Secret Accessor on that secret alone. A deploy of `bestgym-web:bestgymLeads` in `europe-west1` failed: Cloud Build `e00bc5b4-7f3b-4215-9ea2-580b505304a9` could not fetch its source zip; Firebase reports missing permission on build service account `954318040221-compute@developer.gserviceaccount.com`. Cloud Build Console also says this service account lacks `roles/logging.logWriter`. That logging finding is distinct from the source-fetch failure; the exact source permission has not yet been verified. The function exists in FAILED state; no Hosting release/rewrite was changed and no test emails were sent. `functions/.env.bestgym-pt` is an ignored local nonsecret sender config created for the attempt. The deploy enabled Eventarc and granted secret-level access. Do not reroute `/api/leads` until the function is healthy and verified.
+
 ## Firebase access revalidation — 22 December 2026
 
 The browser session and a fresh authenticated API audit now confirm `brunodias746@gmail.com` has `roles/cloudfunctions.admin`, `roles/serviceusage.serviceUsageAdmin` and `roles/firebasehosting.admin` on `bestgym-pt`. The old Functions-list and Service-Usage-enable HTTP 403 errors are resolved. Cloud Functions was already enabled; Cloud Build, Artifact Registry, Cloud Run and Secret Manager were successfully enabled during this task. Functions list returns HTTP 200 with no functions; `bestgymLeads` returns HTTP 404, not permission denied.
