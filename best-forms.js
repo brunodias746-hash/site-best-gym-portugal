@@ -53,6 +53,7 @@
         var attrs = ' id="' + id + '" name="' + field.name + '"' + (field.required ? ' required' : '') +
           ' aria-describedby="' + id + '-error"' + (field.autocomplete ? ' autocomplete="' + field.autocomplete + '"' : '') +
           (field.max ? ' maxlength="' + field.max + '"' : '') + (field.inputmode ? ' inputmode="' + field.inputmode + '"' : '');
+        if (field.type === 'text' && field.placeholder) attrs += ' placeholder="' + esc(field.placeholder[ix]) + '"';
         var control;
         if (field.type === 'file') {
           return '<div class="bg-field bg-field--wide" data-field-step="0"><label for="' + id + '"><span>' + esc(field.label[ix]) + ' *</span></label>' +
@@ -139,6 +140,7 @@
         else if (field.required && !value) message = t('required');
         else if (value && field.type === 'email' && !/^\S+@\S+\.\S+$/.test(value)) message = t('email');
         else if (value && field.type === 'tel' && (!/^[+\d\s().-]+$/.test(value) || value.replace(/\D/g, '').length < 7)) message = t('phone');
+        else if (this.kind === 'careers' && field.name === 'role' && (!/\p{L}/u.test(value) || /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value))) message = t('check');
         else if (!input.validity.valid) message = t('check');
         if (message) { input.setAttribute('aria-invalid', 'true'); this.root.querySelector('#bg-' + this.kind + '-' + field.name + '-error').textContent = message; if (!first) first = input; }
       });

@@ -50,7 +50,7 @@ function cv(kind = 'pdf', bytes = kind === 'pdf' ? pdfBytes() : docxBytes()) {
 function careers(unit = 'famalicao', kind = 'pdf') {
   return {
     type: 'careers', language: 'pt-PT', submittedAt: new Date().toISOString(), requestId: require('node:crypto').randomUUID(),
-    data: { name: 'TESTE TECNICO — ignorar candidatura', email: 'qa@example.invalid', phone: '+351 900 000 000', unit, role: 'spontaneous', cv: cv(kind), message: 'Synthetic QA data', privacy: true, website: '' }
+    data: { name: 'TESTE TECNICO — ignorar candidatura', email: 'qa@example.invalid', phone: '+351 900 000 000', unit, role: 'Técnico de exercício físico', cv: cv(kind), message: 'Synthetic QA data', privacy: true, website: '' }
   };
 }
 module.exports = { pdfBytes, docxBytes, cv, careers, zip };

@@ -54,7 +54,9 @@ The HTTP adapter limits body size, accepts JSON POSTs, rejects foreign browser o
 
 ## Careers extension — 16 November 2026
 
-The PT `/trabalhe-connosco` and EN `/en/work-with-us` pages extend the same `best-lead-form` component and `/api/leads` handler with type `careers`. `JOB_ROLES` in `lead-config.js` is the central configurable list. Only “Candidatura espontânea” / “Speculative application” is offered until the client approves specific roles. The public payload contains a unit slug, never a recipient address. Unknown units, roles and injected recipient fields are rejected server-side.
+The PT `/trabalhe-connosco` and EN `/en/work-with-us` pages use the same `best-lead-form` component and `/api/leads` handler with type `careers`. The public payload contains a unit slug, never a recipient address. Unknown units and injected recipient fields are rejected server-side.
+
+Since 28 December 2026, `role` is required free text (Função pretendida / Desired position), limited to 120 characters. It must contain a letter. Both layers reject angle brackets, controls, formatting characters and line separators. The server normalizes Unicode and whitespace for the plain-text HR email. Cached forms may still send the old `spontaneous` value. Routing depends only on the unit. The careers rate limit counts invalid submissions too, so run negative tests in the emulator before a live submission.
 
 CVs are PDF/DOCX only, up to 5 MiB (5 × 1024 × 1024 bytes), with extension and available MIME checks in the browser and server. The backend also verifies PDF signatures/trailer or DOCX ZIP structure, required XML content, bounded decompression and checksums for the inspected XML. This is format validation, not an antivirus service. Filenames are sanitized. The base64 file is processed only in memory and attached directly to the unit's internal Resend email; no Firebase Storage, public URLs or CV logs are created. The privacy page discloses the recruitment purpose and Resend processing.
 

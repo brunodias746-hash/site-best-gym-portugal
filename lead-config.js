@@ -13,10 +13,7 @@
   var phone = field('phone', 'Telefone', 'Phone', 'tel', true, { autocomplete: 'tel', max: 40 });
   var email = field('email', 'E-mail', 'Email', 'email', true, { autocomplete: 'email', max: 160 });
   var locality = field('locality', 'Localidade', 'Town / city', 'text', true, { autocomplete: 'address-level2', max: 120 });
-  // No approved vacancy list is recorded. Extend this single list after confirmation.
-  var JOB_ROLES = Object.freeze([['spontaneous', 'Candidatura espontânea', 'Speculative application']]);
   return {
-    JOB_ROLES: JOB_ROLES,
     endpoint: '/api/leads',
     privacyPath: '/privacidade',
     builtByBestRecipient: 'rhvalongo@bestgym.pt',
@@ -39,7 +36,7 @@
             placeholder: ['Selecione uma unidade', 'Select a gym'],
             options: [['famalicao', 'Vila Nova de Famalicão', 'Vila Nova de Famalicão'], ['valongo', 'Valongo', 'Valongo'], ['sao-joao-da-madeira', 'São João da Madeira', 'São João da Madeira']]
           }),
-          field('role', 'Função pretendida', 'Position', 'select', true, { placeholder: ['Selecione a função', 'Select a position'], options: JOB_ROLES, wide: true }),
+          field('role', 'Função pretendida', 'Desired position', 'text', true, { placeholder: ['Indique a função pretendida', 'Enter your desired position'], max: 120, wide: true }),
           field('cv', 'Currículo (CV)', 'CV / Résumé', 'file', true, {
             accept: '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             maxBytes: 5 * 1024 * 1024, wide: true,

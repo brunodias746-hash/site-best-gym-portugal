@@ -32,7 +32,7 @@ test('exactly 5 MB is accepted and a larger decoded CV is rejected', () => {
   assert.equal(validateCv(cv('pdf', bytes)).error, undefined);
   assert.equal(validateCv(cv('pdf', Buffer.concat([bytes, Buffer.from(' ')]))).error, 'file_too_large');
 });
-test('required fields, consent, unit and role allowlists are enforced by the backend', () => {
+test('required fields, consent, unit allowlist and position validation are enforced by the backend', () => {
   for (const key of ['name', 'email', 'phone', 'unit', 'role', 'cv']) {
     const p = careers(); delete p.data[key]; assert.ok(validate(p).error, key);
   }
@@ -41,10 +41,25 @@ test('required fields, consent, unit and role allowlists are enforced by the bac
   for (const unit of ['unknown', '__proto__', 'constructor', 'rhfamalicao@bestgym.pt']) {
     const p = careers(unit); assert.equal(validate(p).field, 'unit'); assert.equal(recipientFor('careers', p.data), undefined);
   }
-  const role = careers(); role.data.role = 'invented-job'; assert.equal(validate(role).field, 'role');
+  for (const value of ['   ', '123', '<b>PT</b>', 'PT\r\nBcc: a', 'A\u202eB', 'a'.repeat(121), {}]) {
+    const role = careers(); role.data.role = value; assert.equal(validate(role).field, 'role');
+  }
+  const custom = careers(); custom.data.role = '  Receção   /  Front desk  ';
+  assert.equal(validate(custom).data.role, 'Receção / Front desk');
+  custom.data.role = 'A'.repeat(120);
+  assert.equal(validate(custom).data.role, custom.data.role);
   const forged = careers(); forged.data.recipient = 'attacker@example.invalid'; assert.equal(validate(forged).error, 'invalid_field');
   const badEmail = careers(); badEmail.data.email = 'bad\r\n@example.invalid'; assert.equal(validate(badEmail).field, 'email');
   const future = careers(); future.submittedAt = '2099-01-01T00:00:00.000Z'; assert.equal(validate(future).error, 'invalid_request');
+});
+test('cached applications keep their former position label in the HR email', async () => {
+  const input = careers(), sent = [];
+  input.data.role = 'spontaneous';
+  await processLead(input, { env, fetcher: async (_, request) => {
+    sent.push(JSON.parse(request.body));
+    return { ok: true, json: async () => ({ id: 'mock-' + sent.length }) };
+  } });
+  assert.ok(sent[0].text.includes('Função pretendida: Candidatura espontânea'));
 });
 test('all 3 units receive their CV internally; confirmation goes only to the applicant', async () => {
   for (const [unit, recipient] of Object.entries(routing)) for (const language of ['pt-PT', 'en']) {
@@ -57,7 +72,7 @@ test('all 3 units receive their CV internally; confirmation goes only to the app
     assert.equal(sent[0].attachments[0].content, input.data.cv.content);
     assert.equal(sent[0].attachments[0].content_type, 'application/pdf');
     assert.ok(sent[0].subject.startsWith('Nova candidatura · '));
-    assert.ok(sent[0].text.includes('Candidatura espontânea'));
+    assert.ok(sent[0].text.includes('Função pretendida: ' + input.data.role));
     assert.ok(sent[0].text.includes(input.submittedAt));
     assert.ok(!sent[0].text.includes(input.requestId) && !sent[0].text.includes('spontaneous'));
     assert.deepEqual(sent[1].to, [input.data.email]); assert.equal(sent[1].reply_to, recipient); assert.equal(sent[1].attachments, undefined);
