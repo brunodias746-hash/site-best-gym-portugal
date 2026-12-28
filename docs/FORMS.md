@@ -1,6 +1,23 @@
 # BEST GYM — native forms and transport
 
-## Current Firebase activation status — 22 December 2026
+## Production validation — 28 December 2026
+
+Both bestgym.pt and bestgym.web.app returned ready for all six types. Nine distinct browser submissions using synthetic data (TESTE TECNICO IGNORAR BG2812-1 through BG2812-9) each returned HTTP 200 with a provider ID and displayed success. All were submitted on bestgym.pt except the Valongo contact check on bestgym.web.app. Sender was formularios@forms.bestgym.pt.
+
+| Test | Route or destination | Resend result |
+| --- | --- | --- |
+| 1 | São João VIP | delivered |
+| 2 | Famalicão RH | delivered with PDF |
+| 3 | Valongo RH | delivered with DOCX |
+| 4 | São João RH | delivered with PDF |
+| 5, 6 | Famalicão and Valongo contacts | delivered to both |
+| 7 | Personal Trainers | delivered |
+| 8 | Built By Best | delivered |
+| 9 | Franchising | delivered |
+
+Resend attachment metadata confirmed one CV per RH message. Three attachment-free confirmations were accepted and marked delivered at Resend test addresses (delivered+...@resend.dev). Those events simulate applicant delivery. No personal applicant inbox was used. Delivery to BEST GYM mail servers does not establish inbox placement, reading or opening a CV. All 54 local tests passed with demo-bestgym emulators, including temporary campaign redirects.
+
+## Historical Firebase activation status — 22 December 2026
 
 Fresh browser IAM inspection and authenticated API calls confirm that Cloud Functions Admin and Service Usage Admin are now granted. All five required APIs are enabled and Functions listing succeeds. `bestgymLeads` has not been created (HTTP 404). A real deployment attempt of only codebase `bestgym-web` stopped with HTTP 403 `secretmanager.secrets.get` on `RESEND_API_KEY`. Secret metadata/version listing and service-account listing remain denied; `iam.serviceAccounts.actAs` is not granted in the test on the planned default Gen 2 runtime account. Secret existence/value and production email configuration remain unverified.
 

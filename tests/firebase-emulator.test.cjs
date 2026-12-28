@@ -8,7 +8,7 @@ require('../site-config.js');
 
 const base = 'http://127.0.0.1:5000';
 const endpoint = base + '/api/leads';
-const { pages, origin } = globalThis.BGSiteConfig;
+const { pages, origin, inactiveCampaignRedirects } = globalThis.BGSiteConfig;
 
 test('Firebase Hosting maps only the approved site and mirrors Vercel routes', () => {
   const fs = require('node:fs');
@@ -28,6 +28,13 @@ test('Firebase Hosting maps only the approved site and mirrors Vercel routes', (
 test('Hosting serves every direct PT/EN route with canonical and security metadata', async () => {
   for (const [pt, page] of Object.entries(pages)) {
     for (const [route, lang] of [[pt, 'pt-PT'], [page.en, 'en']]) {
+      const paused = inactiveCampaignRedirects.find(rule => rule.source === route);
+      if (paused) {
+        const redirect = await fetch(base + route, { redirect: 'manual' });
+        assert.equal(redirect.status, 302, route);
+        assert.equal(new URL(redirect.headers.get('location'), base).pathname, paused.destination);
+        continue;
+      }
       const response = await fetch(base + route);
       assert.equal(response.status, 200, route);
       assert.equal(response.headers.get('x-frame-options'), 'DENY', route);
@@ -39,9 +46,9 @@ test('Hosting serves every direct PT/EN route with canonical and security metada
       assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${origin}${page.en}">`), route);
     }
   }
-  for (const { source, destination } of vercel.redirects) {
+  for (const { source, destination, statusCode } of vercel.redirects) {
     const response = await fetch(base + source, { redirect: 'manual' });
-    assert.equal(response.status, 301);
+    assert.equal(response.status, statusCode ?? 301);
     assert.equal(new URL(response.headers.get('location'), base).pathname, destination);
   }
   assert.equal((await fetch(base + '/unknown-test-route')).status, 404);
